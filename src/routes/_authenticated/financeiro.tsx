@@ -821,6 +821,7 @@ function ContratosTab() {
   const [items, setItems] = useState<ContractRow[]>([]);
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState("");
+  const [semContrato, setSemContrato] = useState<Array<{ id: string; date: string; amount: number; package_id: string | null; clients: { name: string } | null }>>([]);
 
   async function load() {
     setLoading(true);
@@ -832,6 +833,27 @@ function ContratosTab() {
       .order("created_at", { ascending: false });
     if (error) toast.error(error.message);
     setItems((data as unknown as ContractRow[]) ?? []);
+
+    const [{ data: incomeData }, { data: contractsData }] = await Promise.all([
+      supabase
+        .from("income")
+        .select("id,date,amount,package_id,clients(name)")
+        .not("package_id", "is", null)
+        .gt("amount", 0)
+        .gte("date", from)
+        .lte("date", to)
+        .order("date", { ascending: false }),
+      supabase.from("contracts").select("package_ids"),
+    ]);
+    const coveredPkgIds = new Set<string>();
+    for (const c of (contractsData ?? []) as Array<{ package_ids: string[] | null }>) {
+      for (const pid of c.package_ids ?? []) coveredPkgIds.add(pid);
+    }
+    setSemContrato(
+      ((incomeData ?? []) as Array<{ id: string; date: string; amount: number; package_id: string | null; clients: { name: string } | null }>)
+        .filter((r) => r.package_id != null && !coveredPkgIds.has(r.package_id))
+    );
+
     setLoading(false);
   }
 
@@ -951,6 +973,38 @@ function ContratosTab() {
           </tbody>
         </table>
       </div>
+
+      {semContrato.length > 0 && (
+        <div className="bh-card p-4">
+          <div className="font-semibold text-navy mb-1">⚠️ Vendas sem contrato no período</div>
+          <div className="text-xs text-text3 mb-3">
+            Estas vendas entraram na Receita mas não têm contrato gerado — por isso o total desta aba fica menor que o da Receita. Gere o contrato pela ficha da cliente (aba Sessões → botão Gerar contrato).
+          </div>
+          <div className="text-sm font-semibold text-danger mb-3">
+            Total: {fmtMoney(semContrato.reduce((s, r) => s + Number(r.amount), 0))}
+          </div>
+          <div className="bh-card p-0 overflow-hidden">
+            <table className="w-full text-sm">
+              <thead className="bg-bg2 text-text3">
+                <tr>
+                  <th className="text-left p-3">Data</th>
+                  <th className="text-left p-3">Cliente</th>
+                  <th className="text-right p-3">Valor</th>
+                </tr>
+              </thead>
+              <tbody>
+                {semContrato.map((r) => (
+                  <tr key={r.id} className="border-t border-border hover:bg-bg2/50">
+                    <td className="p-3">{new Date(r.date + "T12:00:00-03:00").toLocaleDateString("pt-BR")}</td>
+                    <td className="p-3 text-text2">{r.clients?.name ?? "—"}</td>
+                    <td className="p-3 text-right font-semibold">{fmtMoney(r.amount)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
     </>
   );
 }
