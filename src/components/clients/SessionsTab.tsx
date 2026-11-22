@@ -53,6 +53,9 @@ type Package = {
   is_bonus: boolean | null;
   bonus_validated: boolean | null;
   bonus_validated_at: string | null;
+  price_paid: number | null;
+  pay_method: string | null;
+  created_at: string;
   procedures: { name: string; requires_term: boolean | null; term_text: string | null } | null;
 };
 type Session = {
@@ -82,6 +85,8 @@ export function SessionsTab({ clientId }: { clientId: string }) {
   const [attachingSig, setAttachingSig] = useState<{ pkg: Package; session: Session } | null>(null);
   const [validatingBonus, setValidatingBonus] = useState<Package | null>(null);
   const [viewContract, setViewContract] = useState<string | null>(null);
+  const [genContractPkg, setGenContractPkg] = useState<Package | null>(null);
+  const [contractsReload, setContractsReload] = useState(0);
   const [viewSignedTerm, setViewSignedTerm] = useState<string | null>(null);
   const [contractsByPkg, setContractsByPkg] = useState<Record<string, string>>({});
   const [contractNumByPkg, setContractNumByPkg] = useState<Record<string, number | null>>({});
@@ -193,7 +198,7 @@ export function SessionsTab({ clientId }: { clientId: string }) {
       setContractsByPkg(map);
       setContractNumByPkg(numMap);
     })();
-  }, [clientId, packages.length]);
+  }, [clientId, packages.length, contractsReload]);
 
   // Carrega attendance_status dos appointments ligados às sessões pendentes
   useEffect(() => {
@@ -353,6 +358,16 @@ export function SessionsTab({ clientId }: { clientId: string }) {
                   title="Ver contrato assinado"
                 >
                   <IconFileText size={14} /> Ver contrato
+                </button>
+              )}
+              {!contractsByPkg[pkg.id] && !pkg.is_bonus && Number(pkg.price_paid ?? 0) > 0 && canEdit && (
+                <button
+                  type="button"
+                  onClick={() => setGenContractPkg(pkg)}
+                  className="px-3 py-1.5 rounded-lg border border-gold text-gold text-xs font-semibold hover:bg-gold/10 flex items-center gap-1"
+                  title="Gerar contrato para este pacote"
+                >
+                  <IconFileText size={14} /> Gerar contrato
                 </button>
               )}
               {firstTermId && (
@@ -604,6 +619,24 @@ export function SessionsTab({ clientId }: { clientId: string }) {
       )}
       {viewContract && (
         <ContractModal existingContractId={viewContract} onClose={() => setViewContract(null)} />
+      )}
+      {genContractPkg && (
+        <ContractModal
+          input={{
+            clientId: clientId,
+            packageIds: [genContractPkg.id],
+            items: [{
+              procedure_name: genContractPkg.procedures?.name ?? "Procedimento",
+              sessions: genContractPkg.sess_total,
+              unit_price: Number(genContractPkg.price_paid ?? 0) / Math.max(1, genContractPkg.sess_total),
+              total: Number(genContractPkg.price_paid ?? 0),
+            }],
+            total: Number(genContractPkg.price_paid ?? 0),
+            paymentMethod: genContractPkg.pay_method ?? "—",
+            installments: null,
+          }}
+          onClose={() => { setGenContractPkg(null); setContractsReload((n) => n + 1); }}
+        />
       )}
       {viewSignedTerm && (
         <SignedTermViewModal signedTermId={viewSignedTerm} onClose={() => setViewSignedTerm(null)} />

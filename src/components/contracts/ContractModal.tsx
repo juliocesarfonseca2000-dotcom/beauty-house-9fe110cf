@@ -31,6 +31,7 @@ type Client = {
   phone: string | null;
   address: string | null;
   record_num: number | null;
+  email?: string | null;
 };
 
 type SavedContract = {
@@ -94,7 +95,7 @@ export function ContractModal({
       } else if (input) {
         // Try to refresh from DB but fall back to clientProp/state
         const { data } = await supabase
-          .from("clients").select("id,name,cpf,phone,address,record_num")
+          .from("clients").select("id,name,cpf,phone,address,record_num,email")
           .eq("id", input.clientId).maybeSingle();
         if (data) setClient(data as Client);
         else if (clientProp) setClient(clientProp);
@@ -125,7 +126,7 @@ export function ContractModal({
     return {
       recordNum: client.record_num,
       contractNum: contractNum ?? null,
-      client: { name: client.name, cpf: client.cpf, phone: client.phone, address: client.address },
+      client: { name: client.name, cpf: client.cpf, phone: client.phone, address: client.address, email: client.email ?? null },
       clinic,
       items: input?.items ?? (existing?.items ?? []),
       total: input?.total ?? existing?.total ?? 0,
@@ -252,6 +253,13 @@ export function ContractModal({
     </div>
   );
 
+  const handleClose = () => {
+    if (input && !existingContractId) {
+      if (!window.confirm("O contrato ainda NÃO foi salvo. A venda já foi registrada, mas sem contrato ela não aparece na aba Contratos. Deseja sair mesmo assim?")) return;
+    }
+    onClose();
+  };
+
   const isReadonly = !!existing;
   const hasClientSig = !!(clientSigData || existing?.client_signature);
   const hasProSig = !!(proSigData || existing?.pro_signature);
@@ -265,7 +273,7 @@ export function ContractModal({
           <div className="font-display text-2xl text-navy">
             {isReadonly ? "Contrato assinado" : "Gerar contrato"}
           </div>
-          <button type="button" onClick={onClose} className="p-1.5 rounded-md hover:bg-bg2 text-text2"><IconX size={18} /></button>
+          <button type="button" onClick={handleClose} className="p-1.5 rounded-md hover:bg-bg2 text-text2"><IconX size={18} /></button>
         </div>
 
         <div className="p-6 space-y-5">
@@ -343,7 +351,7 @@ export function ContractModal({
             Visualizar PDF
           </button>
           <div className="flex gap-2">
-            <button type="button" onClick={onClose} className="px-4 py-2 rounded-lg border border-border text-text2 hover:bg-bg2">Fechar</button>
+            <button type="button" onClick={handleClose} className="px-4 py-2 rounded-lg border border-border text-text2 hover:bg-bg2">Fechar</button>
             {isReadonly ? (
               <button type="button" onClick={downloadExisting} className="px-5 py-2 rounded-lg bg-navy text-white font-semibold hover:bg-navy2 flex items-center gap-2">
                 <IconDownload size={16} /> Baixar PDF

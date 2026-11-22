@@ -55,7 +55,7 @@ export type ContractItem = {
 export type ContractPayload = {
   recordNum?: number | string | null;
   contractNum?: number | null;
-  client: { name: string; cpf?: string | null; phone?: string | null; address?: string | null };
+  client: { name: string; cpf?: string | null; phone?: string | null; address?: string | null; email?: string | null };
   clinic: ClinicInfo;
   items: ContractItem[];
   total: number;
@@ -132,8 +132,10 @@ export async function generateContractPdf(p: ContractPayload): Promise<Blob> {
   doc.setFont("helvetica", "normal");
   y += 5;
   doc.text(`Nome: ${p.client.name}`, 14, y); y += 4;
+  if (p.recordNum != null && String(p.recordNum).trim() !== "") { doc.text(`Nº de cadastro (ficha): ${p.recordNum}`, 14, y); y += 4; }
   if (p.client.cpf) { doc.text(`CPF: ${p.client.cpf}`, 14, y); y += 4; }
   if (p.client.phone) { doc.text(`Telefone: ${p.client.phone}`, 14, y); y += 4; }
+  if (p.client.email) { doc.text(`E-mail: ${p.client.email}`, 14, y); y += 4; }
   if (p.client.address) { doc.text(`Endereço: ${p.client.address}`, 14, y); y += 4; }
 
   // Tabela de serviços
