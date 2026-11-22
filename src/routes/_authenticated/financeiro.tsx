@@ -850,7 +850,7 @@ function ContratosTab() {
       for (const pid of c.package_ids ?? []) coveredPkgIds.add(pid);
     }
     setSemContrato(
-      ((incomeData ?? []) as Array<{ id: string; date: string; amount: number; package_id: string | null; clients: { name: string } | null }>)
+      ((incomeData ?? []) as unknown as Array<{ id: string; date: string; amount: number; package_id: string | null; clients: { name: string } | null }>)
         .filter((r) => r.package_id != null && !coveredPkgIds.has(r.package_id))
     );
 
