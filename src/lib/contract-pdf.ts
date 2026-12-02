@@ -78,7 +78,7 @@ export async function generateContractPdf(p: ContractPayload): Promise<Blob> {
 
   const pageWidth = doc.internal.pageSize.getWidth();
   const today = new Date(p.date ?? new Date().toISOString());
-  const dateStr = today.toLocaleDateString("pt-BR");
+  const dateStr = today.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
 
   // Header
   doc.setFontSize(18);

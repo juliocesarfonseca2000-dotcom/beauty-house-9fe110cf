@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { TableSkeleton } from "@/components/ui/table-skeleton";
 import { withTimeout } from "@/lib/with-timeout";
 import { EvaluatorStar } from "@/components/ui/evaluator-badge";
+import { fmtDateBR } from "@/lib/timeUtils";
 
 const SessionsTab = lazy(() => import("@/components/clients/SessionsTab").then((m) => ({ default: m.SessionsTab })));
 const PhotosTab = lazy(() => import("@/components/clients/PhotosTab").then((m) => ({ default: m.PhotosTab })));
@@ -307,7 +308,7 @@ function HistoricoTab({ clientId }: { clientId: string }) {
               {rows.map((r) => (
                 <tr key={r.id} className="border-t border-border">
                   <td className="px-4 py-2.5">{r.description}</td>
-                  <td className="px-4 py-2.5 text-text2">{new Date(r.date).toLocaleDateString("pt-BR")}</td>
+                  <td className="px-4 py-2.5 text-text2">{fmtDateBR(r.date)}</td>
                   <td className="px-4 py-2.5 text-text2">{r.pay_method ?? "—"}</td>
                   <td className="px-4 py-2.5 text-right font-semibold">
                     {Number(r.amount) === 0 ? <span className="bh-badge bg-gold/15 text-gold">Bônus</span> : `R$ ${Number(r.amount).toFixed(2)}`}

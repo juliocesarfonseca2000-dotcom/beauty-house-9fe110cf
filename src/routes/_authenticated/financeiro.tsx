@@ -20,6 +20,7 @@ import { exportFinanceiroPdf, exportContratosPdf } from "@/lib/pdf-export";
 import { ContractModal } from "@/components/contracts/ContractModal";
 import { useAuth } from "@/lib/auth";
 import { PasswordInput } from "@/components/ui/password-input";
+import { fmtDateBR } from "@/lib/timeUtils";
 
 
 export const Route = createFileRoute("/_authenticated/financeiro")({
@@ -394,7 +395,7 @@ function ReceitasTab() {
             ) : (
               items.map((i) => (
                 <tr key={i.id} className={`border-t border-border hover:bg-bg2/50 ${i.status === "pending" ? "bg-danger/5" : ""}`}>
-                  <td className="p-3">{new Date(i.date).toLocaleDateString("pt-BR")}</td>
+                  <td className="p-3">{fmtDateBR(i.date)}</td>
                   <td className="p-3">{i.description || "—"}{i.status === "pending" && <span className="ml-2 text-[10px] font-bold text-danger bg-danger/10 px-1.5 py-0.5 rounded">PENDENTE</span>}</td>
                   <td className="p-3">{i.pay_method || "—"}</td>
                   <td className="p-3 text-right text-text3">{fmtMoney(Number(i.discount_val ?? 0))}</td>
@@ -654,7 +655,7 @@ function DespesasTab() {
               ) : (
                 items.map((i) => (
                   <tr key={i.id} className="border-t border-border hover:bg-bg2/50">
-                    <td className="p-3">{new Date(i.date).toLocaleDateString("pt-BR")}</td>
+                    <td className="p-3">{fmtDateBR(i.date)}</td>
                     <td className="p-3">
                       <span className="inline-block px-2 py-0.5 rounded-full bg-bg2 text-text2 text-xs">
                         {i.category || "—"}

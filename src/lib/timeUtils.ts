@@ -47,3 +47,11 @@ export function formatHM_HHmm(iso: string | null): string {
 export function todayISO(): string {
   return new Date().toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
 }
+
+export function fmtDateBR(value: string | null | undefined): string {
+  if (!value) return "—";
+  const v = /^\d{4}-\d{2}-\d{2}$/.test(value) ? value + "T12:00:00-03:00" : value;
+  const d = new Date(v);
+  if (isNaN(d.getTime())) return "—";
+  return d.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
+}

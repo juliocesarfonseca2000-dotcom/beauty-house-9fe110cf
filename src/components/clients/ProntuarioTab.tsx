@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { toast } from "sonner";
 import { SignProntuarioModal } from "./SignProntuarioModal";
-import { todayISO } from "@/lib/timeUtils";
+import { todayISO, fmtDateBR } from "@/lib/timeUtils";
 
 type Proc = { id: string; name: string; is_medical?: boolean | null };
 type Note = {
@@ -171,7 +171,7 @@ export function ProntuarioTab({ clientId, clientName }: { clientId: string; clie
             <div key={n.id} className="bh-card p-5">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <div className="text-xs text-text3">{new Date(n.date).toLocaleDateString("pt-BR")}</div>
+                  <div className="text-xs text-text3">{fmtDateBR(n.date)}</div>
                   <div className="font-display text-lg text-navy">{n.procedures?.name ?? "Procedimento"}</div>
                 </div>
                 {n.locked ? (

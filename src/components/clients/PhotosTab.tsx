@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { TableSkeleton } from "@/components/ui/table-skeleton";
 import { withTimeout } from "@/lib/with-timeout";
 import { compressImage } from "@/lib/compress-image";
-import { todayISO } from "@/lib/timeUtils";
+import { todayISO, fmtDateBR } from "@/lib/timeUtils";
 
 type Photo = {
   id: string;
@@ -229,7 +229,7 @@ export function PhotosTab({ clientId }: { clientId: string }) {
                         comparar
                       </button>
                       <div className="absolute bottom-1 left-1 text-[10px] bg-black/60 text-white px-1.5 py-0.5 rounded">
-                        {new Date(p.date).toLocaleDateString("pt-BR")} · {p.procedures?.name ?? categoryLabel[cat]}
+                        {fmtDateBR(p.date)} · {p.procedures?.name ?? categoryLabel[cat]}
                       </div>
                       {canEdit && (
                         <button

@@ -135,7 +135,8 @@ export function ContractModal({
       clauses,
       client_signature_data: clientSigData ?? existing?.client_signature ?? null,
       pro_signature_data: proSigData ?? existing?.pro_signature ?? null,
-      pro_name: me?.name ?? existing?.pro_user_name ?? null,
+      pro_name: existing?.pro_user_name ?? me?.name ?? null,
+      date: existing?.signed_at ?? existing?.created_at ?? undefined,
     };
   };
 
